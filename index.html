@@ -239,6 +239,32 @@
     .hasil-live .live-time{font-size:17px}
   }
 
+  /* riwayat perekaman */
+  .history-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .history-toolbar .search{flex:1;min-width:min(240px,100%)}
+  .history-toolbar .search input{width:100%}
+  .history-meta{color:var(--muted);font-size:13px;font-weight:600;margin-top:12px}
+  .history-empty{margin-top:16px;text-align:center;color:var(--muted);padding:30px 20px;
+    border:1.5px dashed var(--line);border-radius:18px;background:var(--panel2);line-height:1.65;font-size:14.5px}
+  .history-empty svg{width:64px;height:64px;color:var(--teal);background:var(--teal-soft);border-radius:50%;padding:18px;box-sizing:border-box;margin-bottom:10px}
+  .history-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  .history-detail{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+  .history-detail h3{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--teal-dark);margin:18px 0 8px}
+  .history-detail h3:first-child{margin-top:0}
+  .history-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;font-size:14px;line-height:1.6}
+  .history-info b{color:var(--muted);font-weight:700}
+  .history-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.65;margin:0}
+  .history-segs{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .history-seg{display:flex;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  .history-seg .time{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--teal-dark);
+    background:var(--teal-soft);border-radius:999px;padding:5px 9px;height:fit-content;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .history-seg .who{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-dark);margin-bottom:3px}
+  .history-seg .text{font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}
+  @media (max-width:560px){
+    .history-info{grid-template-columns:1fr}
+    .history-toolbar .btn{flex:1;white-space:nowrap}
+  }
+
   .summary-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
   @media (max-width:640px){.summary-grid{grid-template-columns:1fr}}
   .export-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -293,7 +319,7 @@
   }
 
   @media print{
-    .dock,.rec-box,.side .no-print,.manual,.search,.seg .tools,.export-row,.toast,.hasil-actions,.hasil-live,.hasil-empty,.hasil-item audio{display:none!important}
+    .dock,.rec-box,.side .no-print,.manual,.search,.seg .tools,.export-row,.toast,.hasil-actions,.hasil-live,.hasil-empty,.hasil-item audio,#historyPanel{display:none!important}
     body{padding-bottom:0;background:#fff}
     body::before{display:none}
     .layout{grid-template-columns:1fr}
@@ -409,7 +435,7 @@
         <div class="hasil-head">
           <div>
             <h2>Hasil Perekaman</h2>
-            <p class="hint">Rekaman yang sudah selesai muncul di sini — bisa diputar ulang, diunduh, atau dibagikan. Hasil hanya ada di halaman ini, jadi unduh sebelum halaman ditutup.</p>
+            <p class="hint">Hasil rekaman terbaru muncul di sini — bisa diputar ulang, diunduh, atau dibagikan. Semua rekaman sebelumnya ada di <b>Riwayat Perekaman</b> di bawah.</p>
           </div>
           <span class="hasil-badge" id="hasilBadge" role="status">Belum ada rekaman</span>
         </div>
@@ -425,7 +451,27 @@
         <div class="hasil-list" id="hasilList"></div>
       </section>
 
-      <section class="panel">
+      <section class="panel panel-pad" id="historyPanel" aria-label="Riwayat perekaman">
+        <div class="hasil-head">
+          <div>
+            <h2>Riwayat Perekaman</h2>
+            <p class="hint">Semua hasil rekaman sebelumnya tersimpan otomatis di browser/perangkat ini lengkap dengan catatan pembicaraannya — tutup dan buka lagi halaman ini di browser yang sama, riwayatnya tetap ada. Bisa dibuka lagi, dimuat ke catatan, diputar, atau diunduh per rekaman.</p>
+          </div>
+          <span class="hasil-badge" id="historyBadge" role="status">0 rekaman</span>
+        </div>
+        <div class="history-toolbar">
+          <div class="search"><input type="search" id="historySearch" placeholder="Cari judul, peserta, atau isi pembicaraan…" aria-label="Cari di riwayat perekaman"></div>
+          <button class="btn small danger" id="btnClearHistory" disabled>Hapus Semua Riwayat</button>
+        </div>
+        <div class="history-meta" id="historyMeta"></div>
+        <div class="history-empty" id="historyEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <div>Belum ada riwayat perekaman.<br>Rekaman yang sudah selesai akan masuk ke sini,<br>jadi hasil rekaman sebelumnya tetap bisa dibuka lagi.</div>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <section class="panel" id="transcriptPanel">
         <div class="tr-head">
           <div>
             <h2>Catatan Pembicaraan</h2>
@@ -476,7 +522,7 @@
 
       <section class="panel panel-pad">
         <h2>Simpan Notulen</h2>
-        <p class="hint">Hasil hanya ada di halaman ini — unduh atau salin sebelum halaman ditutup.</p>
+        <p class="hint">Unduh atau salin untuk dibagikan ke peserta. Riwayat rekaman tersimpan otomatis di browser ini.</p>
         <div class="export-row">
           <button class="btn primary" id="btnDlTxt">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -517,10 +563,10 @@
   var startedAt = 0;            // timestamp mulai segmen jalan
   var tickTimer = null;
   var stream = null, recorder = null, chunks = [], audioExt = "webm";
-  var recordings = [];          // hasil perekaman selesai: {id,no,title,endedAt,duration,segCount,blob,ext,url}
+  var recordings = [];          // riwayat: {id,no,title,endedAt,duration,segments,info,summary,decision,action,blob,ext,url,processing,audioExpected,open}
   var recSeq = 0;
   var recMeta = null;           // info rekaman yang sedang berjalan
-  var pendingResult = null;     // info rekaman yang baru selesai, menunggu file audio
+  var recorderHolder = null;    // penghubung MediaRecorder -> entri riwayatnya
   var processingResult = false; // menunggu MediaRecorder menyerahkan file audio
   var recognition = null, recogWanted = false, recogErrors = 0;
   var audioCtx = null, analyser = null, waveRAF = null;
@@ -530,6 +576,7 @@
   var speakers = ["Pembicara"];
   var currentSpeaker = "Pembicara";
   var pendingMark = false;
+  var notesDirty = false;       // catatan tampil belum masuk riwayat
 
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   var hasMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
@@ -601,11 +648,13 @@
       : state === "paused" ? "Dijeda"
       : recordings.length ? recordings.length + " rekaman selesai"
       : "Belum ada rekaman";
+    $("btnClearHistory").disabled = !recordings.length || state !== "idle" || processingResult;
   }
   function renderHasil(){
     var list = $("hasilList");
     list.innerHTML = "";
-    recordings.forEach(function(rec){
+    /* panel Hasil menampilkan rekaman terbaru; semuanya ada di Riwayat */
+    recordings.slice(0, 1).forEach(function(rec){
       var item = document.createElement("div");
       item.className = "hasil-item";
 
@@ -643,7 +692,9 @@
       } else {
         var noAudio = document.createElement("div");
         noAudio.className = "hasil-noaudio";
-        noAudio.textContent = "Audio tidak direkam pada sesi ini (opsi “Rekam audio” mati atau tidak didukung browser) — catatan pembicaraannya tetap tersimpan di bawah dan bisa diunduh sebagai notulen.";
+        noAudio.textContent = rec.processing
+          ? "Memproses file audio… pemutarnya muncul di sini sebentar lagi."
+          : "Audio tidak direkam pada sesi ini (opsi “Rekam audio” mati atau tidak didukung browser) — catatan pembicaraannya tetap tersimpan di Riwayat dan bisa diunduh sebagai notulen.";
         item.appendChild(noAudio);
       }
 
@@ -678,41 +729,481 @@
         var dlNote = document.createElement("button");
         dlNote.className = "btn small primary";
         dlNote.textContent = "Unduh Notulen (.txt)";
-        dlNote.addEventListener("click", function(){ $("btnDlTxt").click(); });
+        dlNote.addEventListener("click", function(){
+          download(new Blob([buildNotulenFor(rec, false)], { type:"text/plain;charset=utf-8" }),
+            fileBaseFor(rec) + ".txt");
+          toast("Notulen rekaman " + rec.no + " diunduh");
+        });
         actions.appendChild(dlNote);
       }
 
       var del = document.createElement("button");
       del.className = "btn small danger";
       del.textContent = "Hapus";
-      del.addEventListener("click", function(){
-        if (rec.url) URL.revokeObjectURL(rec.url);
-        recordings = recordings.filter(function(r){ return r.id !== rec.id; });
-        renderHasil();
-        toast("Rekaman " + rec.no + " dihapus dari halaman ini");
-      });
+      del.addEventListener("click", function(){ deleteRecording(rec); });
       actions.appendChild(del);
       item.appendChild(actions);
       list.appendChild(item);
     });
     updateHasilStatus();
   }
-  function addHasil(blob, ext){
-    var meta = pendingResult || {
-      title: $("fTitle").value.trim(), endedAt: new Date(),
-      duration: elapsed(), segCount: segments.length
-    };
-    pendingResult = null;
-    processingResult = false;
-    recordings.unshift({
-      id: ++recSeq, no: recSeq,
-      title: meta.title, endedAt: meta.endedAt,
-      duration: meta.duration, segCount: meta.segCount,
-      blob: blob || null, ext: ext || "webm",
-      url: blob ? URL.createObjectURL(blob) : null
+  /* ---------- riwayat perekaman (persisten di IndexedDB browser ini) ---------- */
+  var historyDBPromise = null;
+  var historyPersistent = null; // null=memeriksa, true=tersimpan, false=hanya sesi ini
+  var historySaveWarned = false;
+  function openHistoryDB(){
+    if (historyDBPromise) return historyDBPromise;
+    if (!window.indexedDB || typeof Promise === "undefined"){
+      historyPersistent = false;
+      return Promise.reject(new Error("IndexedDB tidak tersedia"));
+    }
+    historyDBPromise = new Promise(function(resolve, reject){
+      var req;
+      try { req = window.indexedDB.open("notulen-meeting-history", 1); }
+      catch(e){ historyPersistent = false; reject(e); return; }
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if (!db.objectStoreNames.contains("recordings")){
+          db.createObjectStore("recordings", { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function(){
+        historyPersistent = true;
+        resolve(req.result);
+      };
+      req.onerror = function(){
+        historyPersistent = false;
+        reject(req.error || new Error("IndexedDB gagal dibuka"));
+      };
+      req.onblocked = function(){
+        historyPersistent = false;
+        reject(new Error("IndexedDB terblokir tab lain"));
+      };
     });
-    renderHasil();
+    return historyDBPromise;
   }
+  function serializeRecording(rec, includeBlob){
+    return {
+      id: rec.id, no: rec.no, title: rec.title,
+      endedAt: rec.endedAt.getTime(),
+      duration: rec.duration, segCount: rec.segCount,
+      segments: rec.segments, info: rec.info,
+      summary: rec.summary, decision: rec.decision, action: rec.action,
+      blob: includeBlob ? rec.blob : null,
+      ext: rec.ext, audioExpected: rec.audioExpected
+    };
+  }
+  function warnHistorySave(){
+    if (historySaveWarned) return;
+    historySaveWarned = true;
+    toast("Riwayat gagal disimpan di browser (penyimpanan penuh/diblokir) — unduh audio & notulen penting sekarang");
+  }
+  function saveRecording(rec, retriedWithoutBlob){
+    openHistoryDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction("recordings", "readwrite");
+        tx.objectStore("recordings").put(serializeRecording(rec, !retriedWithoutBlob));
+        tx.oncomplete = resolve;
+        tx.onerror = function(){ reject(tx.error); };
+        tx.onabort = function(){ reject(tx.error); };
+      });
+    }).then(function(){
+      if (navigator.storage && navigator.storage.persist){
+        navigator.storage.persist().catch(function(){});
+      }
+    }).catch(function(){
+      /* blob audio mungkin terlalu besar / tidak didukung: simpan transkripnya saja */
+      if (rec.blob && !retriedWithoutBlob){
+        saveRecording(rec, true);
+      }
+      warnHistorySave();
+      renderHistory();
+    });
+  }
+  function deleteRecordingFromDB(id){
+    openHistoryDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction("recordings", "readwrite");
+        tx.objectStore("recordings").delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = function(){ reject(tx.error); };
+      });
+    }).catch(function(){ warnHistorySave(); });
+  }
+  function clearHistoryDB(){
+    openHistoryDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction("recordings", "readwrite");
+        tx.objectStore("recordings").clear();
+        tx.oncomplete = resolve;
+        tx.onerror = function(){ reject(tx.error); };
+      });
+    }).catch(function(){ warnHistorySave(); });
+  }
+  function loadHistory(){
+    openHistoryDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var req = db.transaction("recordings", "readonly")
+          .objectStore("recordings").getAll();
+        req.onsuccess = function(){ resolve(req.result || []); };
+        req.onerror = function(){ reject(req.error); };
+      });
+    }).then(function(rows){
+      var known = {};
+      recordings.forEach(function(r){ known[r.id] = true; });
+      rows.forEach(function(row){
+        if (known[row.id]) return;
+        var rec = {
+          id: row.id, no: row.no || 0, title: row.title || "",
+          endedAt: new Date(row.endedAt),
+          duration: row.duration || 0,
+          segCount: row.segCount != null ? row.segCount : (row.segments || []).length,
+          segments: row.segments || [],
+          info: row.info || { date:"", place:"", people:"", agenda:"" },
+          summary: row.summary || "", decision: row.decision || "", action: row.action || "",
+          blob: row.blob || null, ext: row.ext || "webm",
+          url: row.blob ? URL.createObjectURL(row.blob) : null,
+          processing: false, audioExpected: !!row.audioExpected, open: false
+        };
+        recordings.push(rec);
+        if (rec.no > recSeq) recSeq = rec.no;
+      });
+      recordings.sort(function(a, b){ return b.endedAt - a.endedAt; });
+      renderHasil();
+      renderHistory();
+    }).catch(function(){
+      historyPersistent = false;
+      renderHistory();
+    });
+  }
+  function snapshotSegments(from){
+    return segments.slice(from || 0).map(function(s){
+      return { time:s.time, speaker:s.speaker, text:s.text, starred:!!s.starred, type:s.type };
+    });
+  }
+  function createRecordingEntry(audioExpected){
+    var segs = snapshotSegments(recMeta ? recMeta.segStart : 0);
+    var entry = {
+      id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9),
+      no: ++recSeq,
+      title: $("fTitle").value.trim() || (recMeta && recMeta.title) || "",
+      endedAt: new Date(),
+      duration: elapsed(),
+      segCount: segs.length,
+      segments: segs,
+      info: {
+        date: $("fDate").value.trim(),
+        place: $("fPlace").value.trim(),
+        people: $("fPeople").value.trim(),
+        agenda: $("fAgenda").value.trim()
+      },
+      summary: $("fSummary").value.trim(),
+      decision: $("fDecision").value.trim(),
+      action: $("fAction").value.trim(),
+      blob: null, ext: audioExt, url: null,
+      processing: !!audioExpected,
+      audioExpected: !!audioExpected,
+      open: false
+    };
+    recordings.unshift(entry);
+    saveRecording(entry);
+    return entry;
+  }
+  function attachAudio(entry, blob, ext){
+    if (!entry) return;
+    entry.blob = blob || null;
+    entry.ext = ext || entry.ext || "webm";
+    entry.url = blob ? URL.createObjectURL(blob) : null;
+    entry.processing = false;
+    processingResult = recordings.some(function(r){ return r.processing; });
+    saveRecording(entry);
+    renderHasil();
+    renderHistory();
+  }
+  function deleteRecording(rec){
+    if (rec.url) URL.revokeObjectURL(rec.url);
+    recordings = recordings.filter(function(r){ return r.id !== rec.id; });
+    deleteRecordingFromDB(rec.id);
+    processingResult = recordings.some(function(r){ return r.processing; });
+    renderHasil();
+    renderHistory();
+    toast("Rekaman " + rec.no + " dihapus dari riwayat");
+  }
+  function armConfirm(btn, confirmLabel, action){
+    if (btn.dataset.armed === "1"){
+      btn.dataset.armed = "";
+      action();
+      return;
+    }
+    var original = btn.textContent;
+    btn.dataset.armed = "1";
+    btn.textContent = confirmLabel;
+    setTimeout(function(){
+      if (btn.dataset.armed === "1" && document.body.contains(btn)){
+        btn.dataset.armed = "";
+        btn.textContent = original;
+      }
+    }, 4000);
+  }
+  function recordingMatches(rec, q){
+    if (!q) return true;
+    var hay = [
+      rec.title, fmtDateTime(rec.endedAt), rec.info.date, rec.info.place,
+      rec.info.people, rec.info.agenda, rec.summary, rec.decision, rec.action
+    ].join(" ").toLowerCase();
+    if (hay.indexOf(q) !== -1) return true;
+    return rec.segments.some(function(s){
+      return (s.speaker + " " + s.text).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  function historyDetailEl(rec){
+    var box = document.createElement("div");
+    box.className = "history-detail";
+
+    function heading(text){
+      var h = document.createElement("h3");
+      h.textContent = text;
+      box.appendChild(h);
+    }
+    function textBlock(text){
+      var p = document.createElement("p");
+      p.className = "history-text";
+      p.textContent = text;
+      box.appendChild(p);
+    }
+
+    heading("Info Meeting");
+    var info = document.createElement("div");
+    info.className = "history-info";
+    [
+      ["Tanggal", rec.info.date || fmtDateTime(rec.endedAt)],
+      ["Durasi", fmt(rec.duration)],
+      ["Tempat", rec.info.place],
+      ["Peserta", rec.info.people]
+    ].forEach(function(pair){
+      if (!pair[1]) return;
+      var row = document.createElement("div");
+      var b = document.createElement("b");
+      b.textContent = pair[0] + ": ";
+      row.appendChild(b);
+      row.appendChild(document.createTextNode(pair[1]));
+      info.appendChild(row);
+    });
+    box.appendChild(info);
+
+    if (rec.info.agenda){ heading("Agenda"); textBlock(rec.info.agenda); }
+    if (rec.summary){ heading("Ringkasan Pembahasan"); textBlock(rec.summary); }
+    if (rec.decision){ heading("Keputusan"); textBlock(rec.decision); }
+    if (rec.action){ heading("Tindak Lanjut / Tugas"); textBlock(rec.action); }
+
+    heading("Catatan Pembicaraan (" + rec.segments.length + ")");
+    if (!rec.segments.length){
+      textBlock("(tidak ada catatan pembicaraan pada rekaman ini)");
+    } else {
+      var segs = document.createElement("div");
+      segs.className = "history-segs";
+      rec.segments.forEach(function(s){
+        var row = document.createElement("div");
+        row.className = "history-seg";
+        var time = document.createElement("div");
+        time.className = "time";
+        time.textContent = fmtShort(s.time);
+        var body = document.createElement("div");
+        var who = document.createElement("div");
+        who.className = "who";
+        who.textContent = s.speaker + (s.type === "note" ? " · catatan manual" : "") + (s.starred ? " ★" : "");
+        var text = document.createElement("div");
+        text.className = "text";
+        text.textContent = s.text;
+        body.appendChild(who);
+        body.appendChild(text);
+        row.appendChild(time);
+        row.appendChild(body);
+        segs.appendChild(row);
+      });
+      box.appendChild(segs);
+    }
+    return box;
+  }
+  var historyEmptyText = $("historyEmpty").querySelector("div");
+  var historyEmptyDefault = historyEmptyText.innerHTML;
+  function renderHistory(){
+    var q = $("historySearch").value.trim().toLowerCase();
+    var filtered = recordings.filter(function(rec){ return recordingMatches(rec, q); });
+    var totalDur = recordings.reduce(function(sum, rec){ return sum + rec.duration; }, 0);
+
+    $("historyBadge").className = "hasil-badge" + (recordings.length ? " ready" : "");
+    $("historyBadge").textContent = recordings.length + " rekaman";
+    $("historyMeta").textContent = recordings.length
+      ? "Total " + recordings.length + " rekaman · durasi gabungan " + fmt(totalDur) +
+        (q ? " · " + filtered.length + " cocok dengan pencarian" : " · terbaru di atas") +
+        (historyPersistent === false
+          ? " · penyimpanan browser tidak tersedia, riwayat hanya selama halaman terbuka"
+          : " · tersimpan di browser ini")
+      : historyPersistent === false
+        ? "Penyimpanan browser tidak tersedia di sini — riwayat hanya selama halaman terbuka, unduh hasil penting sebelum ditutup."
+        : "";
+    $("btnClearHistory").disabled = !recordings.length || state !== "idle" || processingResult;
+
+    var empty = $("historyEmpty");
+    if (!recordings.length){
+      historyEmptyText.innerHTML = historyEmptyDefault;
+      empty.style.display = "";
+    } else if (!filtered.length){
+      historyEmptyText.innerHTML = "Tidak ada rekaman yang cocok dengan pencarian itu.<br>Coba kata lain, atau kosongkan kolom pencarian.";
+      empty.style.display = "";
+    } else {
+      empty.style.display = "none";
+    }
+
+    var list = $("historyList");
+    list.innerHTML = "";
+    filtered.forEach(function(rec){
+      var item = document.createElement("div");
+      item.className = "hasil-item";
+
+      var top = document.createElement("div");
+      top.className = "hasil-top";
+      var icon = document.createElement("div");
+      icon.className = "hasil-icon" + (rec.blob ? "" : " noaudio");
+      icon.innerHTML = rec.blob
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>';
+      var info = document.createElement("div");
+      var title = document.createElement("div");
+      title.className = "hasil-title";
+      title.textContent = "Rekaman " + rec.no + (rec.title ? " — " + rec.title : "");
+      var meta = document.createElement("div");
+      meta.className = "hasil-meta";
+      var metaParts = [
+        fmtDateTime(rec.endedAt),
+        "Durasi " + fmt(rec.duration),
+        rec.segCount + " potongan catatan"
+      ];
+      if (rec.blob) metaParts.push("Format " + rec.ext.toUpperCase(), fmtBytes(rec.blob.size));
+      else if (rec.processing) metaParts.push("Memproses audio…");
+      else metaParts.push("Tanpa audio");
+      if (rec.info.people) metaParts.push(rec.info.people);
+      meta.textContent = metaParts.join(" · ");
+      info.appendChild(title); info.appendChild(meta);
+      top.appendChild(icon); top.appendChild(info);
+      item.appendChild(top);
+
+      if (rec.blob){
+        var player = document.createElement("audio");
+        player.controls = true;
+        player.preload = "metadata";
+        player.src = rec.url;
+        player.setAttribute("aria-label", "Putar rekaman " + rec.no + " dari riwayat");
+        item.appendChild(player);
+      } else if (rec.processing){
+        var processing = document.createElement("div");
+        processing.className = "hasil-noaudio";
+        processing.textContent = "Memproses file audio…";
+        item.appendChild(processing);
+      }
+
+      var actions = document.createElement("div");
+      actions.className = "hasil-actions";
+
+      var detailBtn = document.createElement("button");
+      detailBtn.className = "btn small";
+      detailBtn.textContent = rec.open ? "Tutup Detail" : "Buka Detail";
+      detailBtn.setAttribute("aria-expanded", rec.open ? "true" : "false");
+      detailBtn.addEventListener("click", function(){
+        rec.open = !rec.open;
+        renderHistory();
+      });
+      actions.appendChild(detailBtn);
+
+      var loadBtn = document.createElement("button");
+      loadBtn.className = "btn small";
+      loadBtn.textContent = "Muat ke Catatan";
+      loadBtn.addEventListener("click", function(){
+        if (state !== "idle"){ toast("Selesaikan rekaman yang berjalan dulu"); return; }
+        if (segments.length){
+          armConfirm(loadBtn, "Yakin? Catatan saat ini diganti", function(){ restoreRecording(rec); });
+        } else {
+          restoreRecording(rec);
+        }
+      });
+      actions.appendChild(loadBtn);
+
+      if (rec.blob){
+        var dl = document.createElement("button");
+        dl.className = "btn small primary";
+        dl.textContent = "Unduh Audio";
+        dl.addEventListener("click", function(){
+          download(rec.blob, hasilFileName(rec));
+          toast("Audio rekaman " + rec.no + " diunduh");
+        });
+        actions.appendChild(dl);
+      }
+
+      var dlNote = document.createElement("button");
+      dlNote.className = "btn small" + (rec.blob ? "" : " primary");
+      dlNote.textContent = "Unduh Notulen";
+      dlNote.addEventListener("click", function(){
+        download(new Blob([buildNotulenFor(rec, false)], { type:"text/plain;charset=utf-8" }),
+          fileBaseFor(rec) + ".txt");
+        toast("Notulen rekaman " + rec.no + " diunduh");
+      });
+      actions.appendChild(dlNote);
+
+      var del = document.createElement("button");
+      del.className = "btn small danger";
+      del.textContent = "Hapus";
+      del.addEventListener("click", function(){
+        armConfirm(del, "Yakin hapus?", function(){ deleteRecording(rec); });
+      });
+      actions.appendChild(del);
+      item.appendChild(actions);
+
+      if (rec.open) item.appendChild(historyDetailEl(rec));
+      list.appendChild(item);
+    });
+  }
+  function restoreRecording(rec){
+    $("fTitle").value = rec.title;
+    $("fDate").value = rec.info.date;
+    $("fPlace").value = rec.info.place;
+    $("fPeople").value = rec.info.people;
+    $("fAgenda").value = rec.info.agenda;
+    $("fSummary").value = rec.summary;
+    $("fDecision").value = rec.decision;
+    $("fAction").value = rec.action;
+
+    segments = rec.segments.map(function(s){
+      return { id:++segId, time:s.time, speaker:s.speaker, text:s.text, starred:s.starred, type:s.type };
+    });
+    segments.forEach(function(s){
+      if (speakers.indexOf(s.speaker) === -1) speakers.push(s.speaker);
+    });
+    if (segments.length) currentSpeaker = segments[segments.length - 1].speaker;
+    renderSpeakers();
+
+    var box = $("segments");
+    box.querySelectorAll(".seg").forEach(function(el){ el.remove(); });
+    segments.forEach(function(s){ box.insertBefore(segEl(s), $("interim")); });
+
+    elapsedBefore = rec.duration;
+    notesDirty = false;
+    tick(); updateStats(); applySearch();
+    toast("Rekaman " + rec.no + " dimuat ke catatan");
+    $("transcriptPanel").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+  $("historySearch").addEventListener("input", renderHistory);
+  $("btnClearHistory").addEventListener("click", function(){
+    if (!recordings.length || state !== "idle" || processingResult) return;
+    armConfirm(this, "Yakin hapus semua riwayat?", function(){
+      recordings.forEach(function(rec){ if (rec.url) URL.revokeObjectURL(rec.url); });
+      recordings = [];
+      clearHistoryDB();
+      renderHasil();
+      renderHistory();
+      toast("Semua riwayat perekaman dihapus");
+    });
+  });
 
   /* ---------- status dukungan ---------- */
   function setPill(dotId, lblId, ok, text){
@@ -796,7 +1287,7 @@
       '</div>';
     var textEl = div.querySelector(".text");
     textEl.textContent = seg.text;
-    textEl.addEventListener("input", function(){ seg.text = textEl.textContent; updateStats(); });
+    textEl.addEventListener("input", function(){ seg.text = textEl.textContent; notesDirty = true; updateStats(); });
     div.querySelector(".star").addEventListener("click", function(){
       seg.starred = !seg.starred;
       div.classList.toggle("starred", seg.starred);
@@ -805,6 +1296,7 @@
     });
     div.querySelector(".del").addEventListener("click", function(){
       segments = segments.filter(function(s){ return s.id !== seg.id; });
+      notesDirty = segments.length > 0;
       div.remove(); updateStats();
     });
     return div;
@@ -819,6 +1311,7 @@
     };
     if (pendingMark){ pendingMark = false; }
     segments.push(seg);
+    notesDirty = true;
     var box = $("segments");
     box.insertBefore(segEl(seg), $("interim"));
     updateStats();
@@ -849,6 +1342,7 @@
     if (!segments.length){ toast("Belum ada catatan"); return; }
     if (state !== "idle"){ toast("Selesaikan rekaman dulu"); return; }
     segments = [];
+    notesDirty = false;
     $("segments").querySelectorAll(".seg").forEach(function(el){ el.remove(); });
     updateStats();
     toast("Semua catatan dihapus");
@@ -1028,6 +1522,7 @@
       elapsedBefore = 0; startedAt = Date.now(); state = "recording";
       chunks = [];
       recMeta = { title: $("fTitle").value.trim(), segStart: segments.length };
+      recorderHolder = null;
 
       if ($("optAudio").checked && hasRecorder){
         var mime = pickMime();
@@ -1035,15 +1530,17 @@
         try {
           recorder = mime ? new MediaRecorder(stream, { mimeType:mime }) : new MediaRecorder(stream);
           var rec = recorder, ext = audioExt, myChunks = chunks;
+          var holder = { entry: null };
+          recorderHolder = holder;
           rec.ondataavailable = function(ev){ if (ev.data && ev.data.size) myChunks.push(ev.data); };
           rec.onstop = function(){
             var blob = myChunks.length
               ? new Blob(myChunks, { type: rec.mimeType || "audio/webm" })
               : null;
-            addHasil(blob, ext);
+            attachAudio(holder.entry, blob, ext);
           };
           rec.start(1000);
-        } catch(e){ recorder = null; }
+        } catch(e){ recorder = null; recorderHolder = null; }
       }
 
       try {
@@ -1099,29 +1596,39 @@
     if (state === "idle") return;
     elapsedBefore = elapsed(); state = "idle";
     stopRecognition();
-    pendingResult = {
-      title: $("fTitle").value.trim() || (recMeta && recMeta.title) || "",
-      endedAt: new Date(),
-      duration: elapsedBefore,
-      segCount: Math.max(0, segments.length - (recMeta ? recMeta.segStart : 0))
-    };
-    recMeta = null;
     var willHaveAudio = !!(recorder && recorder.state !== "inactive");
+    /* entri riwayat dibuat sekarang lengkap dengan snapshot transkripnya;
+       file audio menyusul lewat recorder.onstop -> attachAudio */
+    var entry = createRecordingEntry(willHaveAudio);
+    if (recorderHolder) recorderHolder.entry = entry;
+    recMeta = null;
     processingResult = willHaveAudio;
-    if (willHaveAudio){ try { recorder.stop(); } catch(e){ processingResult = false; addHasil(null, audioExt); } }
+    if (willHaveAudio){
+      try { recorder.stop(); }
+      catch(e){ attachAudio(entry, null, audioExt); }
+    }
     recorder = null;
+    recorderHolder = null;
     if (stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
     if (audioCtx){ try { audioCtx.close(); } catch(e){} audioCtx = null; analyser = null; }
     if (waveRAF) cancelAnimationFrame(waveRAF);
     drawWaveIdle();
     releaseWake();
     stopTick(); tick();
-    if (!willHaveAudio) addHasil(null, audioExt);
+    renderHasil();
+    renderHistory();
     setUI();
-    toast("Meeting selesai — hasil perekaman ada di bawah, durasi " + fmt(elapsedBefore));
+    toast("Meeting selesai — hasil & riwayat perekaman ada di bawah, durasi " + fmt(elapsedBefore));
     if (segments.length && !$("fSummary").value.trim() && !$("fDecision").value.trim()){
       makeSummary(true);
     }
+    /* ringkasan (termasuk yang baru dibuat otomatis) ikut tersimpan di riwayat */
+    entry.summary = $("fSummary").value.trim();
+    entry.decision = $("fDecision").value.trim();
+    entry.action = $("fAction").value.trim();
+    notesDirty = false;
+    saveRecording(entry);
+    renderHistory();
     $("hasilPanel").scrollIntoView({ behavior:"smooth", block:"start" });
   }
 
@@ -1189,33 +1696,56 @@
   $("btnSummary").addEventListener("click", function(){ makeSummary(false); });
 
   /* ---------- ekspor ---------- */
-  function buildNotulen(md){
-    var title = $("fTitle").value.trim() || "Meeting";
+  function buildNotulenFor(rec, md){
+    var title = rec.title || "Meeting";
     var L = [];
     L.push(md ? "# NOTULEN MEETING — " + title : "NOTULEN MEETING — " + title);
     L.push(md ? "" : "=".repeat(56));
-    L.push((md ? "**Tanggal:** " : "Tanggal  : ") + $("fDate").value.trim());
-    if ($("fPlace").value.trim())  L.push((md ? "**Tempat:** " : "Tempat   : ") + $("fPlace").value.trim());
-    if ($("fPeople").value.trim()) L.push((md ? "**Peserta:** " : "Peserta  : ") + $("fPeople").value.trim());
-    L.push((md ? "**Durasi:** " : "Durasi   : ") + fmt(elapsed()));
-    if ($("fAgenda").value.trim()){
-      L.push(""); L.push(md ? "## Agenda" : "AGENDA"); L.push($("fAgenda").value.trim());
+    L.push((md ? "**Tanggal:** " : "Tanggal  : ") + (rec.info.date || fmtDateTime(rec.endedAt)));
+    if (rec.info.place)  L.push((md ? "**Tempat:** " : "Tempat   : ") + rec.info.place);
+    if (rec.info.people) L.push((md ? "**Peserta:** " : "Peserta  : ") + rec.info.people);
+    L.push((md ? "**Durasi:** " : "Durasi   : ") + fmt(rec.duration));
+    if (rec.info.agenda){
+      L.push(""); L.push(md ? "## Agenda" : "AGENDA"); L.push(rec.info.agenda);
     }
-    if ($("fSummary").value.trim()){
-      L.push(""); L.push(md ? "## Ringkasan Pembahasan" : "RINGKASAN PEMBAHASAN"); L.push($("fSummary").value.trim());
+    if (rec.summary){
+      L.push(""); L.push(md ? "## Ringkasan Pembahasan" : "RINGKASAN PEMBAHASAN"); L.push(rec.summary);
     }
-    if ($("fDecision").value.trim()){
-      L.push(""); L.push(md ? "## Keputusan" : "KEPUTUSAN"); L.push($("fDecision").value.trim());
+    if (rec.decision){
+      L.push(""); L.push(md ? "## Keputusan" : "KEPUTUSAN"); L.push(rec.decision);
     }
-    if ($("fAction").value.trim()){
-      L.push(""); L.push(md ? "## Tindak Lanjut / Tugas" : "TINDAK LANJUT / TUGAS"); L.push($("fAction").value.trim());
+    if (rec.action){
+      L.push(""); L.push(md ? "## Tindak Lanjut / Tugas" : "TINDAK LANJUT / TUGAS"); L.push(rec.action);
     }
     L.push(""); L.push(md ? "## Catatan Pembicaraan" : "CATATAN PEMBICARAAN");
-    if (!segments.length) L.push("(tidak ada catatan pembicaraan)");
-    segments.forEach(function(s){
+    if (!rec.segments.length) L.push("(tidak ada catatan pembicaraan)");
+    rec.segments.forEach(function(s){
       L.push("[" + fmtShort(s.time) + "] " + s.speaker + ": " + s.text + (s.starred ? "  ★" : ""));
     });
     return L.join("\n");
+  }
+  function buildNotulen(md){
+    return buildNotulenFor({
+      title: $("fTitle").value.trim(),
+      endedAt: new Date(),
+      duration: elapsed(),
+      segments: segments,
+      info: {
+        date: $("fDate").value.trim(),
+        place: $("fPlace").value.trim(),
+        people: $("fPeople").value.trim(),
+        agenda: $("fAgenda").value.trim()
+      },
+      summary: $("fSummary").value.trim(),
+      decision: $("fDecision").value.trim(),
+      action: $("fAction").value.trim()
+    }, md);
+  }
+  function fileBaseFor(rec){
+    var t = (rec.title || "Meeting").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-") || "Meeting";
+    var d = rec.endedAt || new Date();
+    return "Notulen-" + t + "-" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) +
+      "-" + pad(d.getHours()) + pad(d.getMinutes());
   }
   function fileBase(){
     var t = ($("fTitle").value.trim() || "Meeting").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-");
@@ -1258,15 +1788,18 @@
     if (text.length > 3500) text = text.slice(0, 3500) + "\n\n…(dipotong — unduh file notulen untuk versi lengkap)";
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   });
-  /* peringatan sebelum tutup kalau ada catatan / hasil perekaman */
+  /* peringatan sebelum tutup hanya kalau ada yang belum masuk riwayat;
+     riwayat yang sudah tersimpan di browser aman ditinggal */
   window.addEventListener("beforeunload", function(e){
-    if (segments.length || recordings.length || state !== "idle"){
+    if (notesDirty || processingResult || state !== "idle"){
       e.preventDefault();
       e.returnValue = "";
     }
   });
 
   renderHasil();
+  renderHistory();
+  loadHistory();
   setUI(); tick(); updateStats();
 })();
 </script>
