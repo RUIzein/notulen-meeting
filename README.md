@@ -8,7 +8,7 @@ https://ruizein.github.io/notulen-meeting/
 
 ## Fitur
 
-- Rekam audio meeting, putar ulang, dan unduh rekamannya
+- Rekam audio meeting, lalu lihat hasilnya di bagian **Hasil Perekaman**: putar ulang, unduh, bagikan, atau hapus rekaman
 - Transkrip otomatis bahasa Indonesia dengan timestamp
 - Nama pembicara bisa diganti-ganti saat orangnya bicara
 - Jeda/lanjut rekaman dan tandai momen penting

@@ -209,6 +209,36 @@
   .manual textarea{width:100%;min-height:66px;padding:13px 15px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);font-size:15px;line-height:1.55;resize:vertical;transition:border-color .15s ease,box-shadow .15s ease}
   .manual .row{display:flex;gap:10px;margin-top:11px;flex-wrap:wrap}
 
+  /* hasil perekaman */
+  .hasil-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .hasil-badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;
+    padding:7px 13px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .hasil-badge.ready{background:var(--green-soft);border-color:transparent;color:var(--green)}
+  .hasil-badge.live{background:var(--red-soft);border-color:transparent;color:var(--red-dark)}
+  .hasil-empty{margin-top:16px;text-align:center;color:var(--muted);padding:30px 20px;
+    border:1.5px dashed var(--line);border-radius:18px;background:var(--panel2);line-height:1.65;font-size:14.5px}
+  .hasil-empty svg{width:64px;height:64px;color:var(--teal);background:var(--teal-soft);border-radius:50%;padding:18px;box-sizing:border-box;margin-bottom:10px}
+  .hasil-live{display:none;margin-top:16px;align-items:center;gap:14px;padding:16px 18px;
+    border-radius:18px;background:var(--red-soft);border:1px solid var(--line);font-size:14px;line-height:1.55}
+  .hasil-live.show{display:flex}
+  .hasil-live .dot{width:12px;height:12px}
+  .hasil-live .live-time{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hasil-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+  .hasil-item{border:1px solid var(--line);border-radius:18px;background:var(--panel2);padding:16px 18px}
+  .hasil-top{display:flex;align-items:center;gap:13px;min-width:0}
+  .hasil-icon{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--grad);color:#fff}
+  .hasil-icon svg{width:21px;height:21px}
+  .hasil-icon.noaudio{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+  .hasil-title{font-weight:800;font-size:15.5px;overflow-wrap:anywhere}
+  .hasil-meta{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:2px}
+  .hasil-item audio{margin-top:14px;height:46px}
+  .hasil-noaudio{margin-top:12px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .hasil-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  @media (max-width:560px){
+    .hasil-actions .btn{flex:1;white-space:nowrap}
+    .hasil-live .live-time{font-size:17px}
+  }
+
   .summary-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
   @media (max-width:640px){.summary-grid{grid-template-columns:1fr}}
   .export-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -263,7 +293,7 @@
   }
 
   @media print{
-    .dock,.rec-box,.side .no-print,.manual,.search,.seg .tools,.export-row,.toast{display:none!important}
+    .dock,.rec-box,.side .no-print,.manual,.search,.seg .tools,.export-row,.toast,.hasil-actions,.hasil-live,.hasil-empty,.hasil-item audio{display:none!important}
     body{padding-bottom:0;background:#fff}
     body::before{display:none}
     .layout{grid-template-columns:1fr}
@@ -311,15 +341,6 @@
           </button>
         </div>
         <div class="alert" id="alertBox" role="alert"></div>
-        <div id="audioBox" hidden>
-          <audio id="audioPlayer" controls></audio>
-          <div class="export-row" style="justify-content:center">
-            <button class="btn small" id="btnDlAudio">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-              Unduh Audio Rekaman
-            </button>
-          </div>
-        </div>
       </section>
 
       <section class="panel panel-pad no-print">
@@ -383,6 +404,26 @@
         <div class="stat"><div class="num" id="statSeg">0</div><div class="lbl">Potongan ucapan</div></div>
         <div class="stat"><div class="num" id="statWord">0</div><div class="lbl">Kata tercatat</div></div>
       </div>
+
+      <section class="panel panel-pad" id="hasilPanel" aria-label="Hasil perekaman">
+        <div class="hasil-head">
+          <div>
+            <h2>Hasil Perekaman</h2>
+            <p class="hint">Rekaman yang sudah selesai muncul di sini — bisa diputar ulang, diunduh, atau dibagikan. Hasil hanya ada di halaman ini, jadi unduh sebelum halaman ditutup.</p>
+          </div>
+          <span class="hasil-badge" id="hasilBadge" role="status">Belum ada rekaman</span>
+        </div>
+        <div class="hasil-live" id="hasilLive">
+          <span class="dot live" id="hasilLiveDot"></span>
+          <span id="hasilLiveText">Sedang merekam — hasil audio muncul di sini setelah tombol <b>Selesai</b> ditekan.</span>
+          <span class="live-time" id="hasilLiveTime">00:00:00</span>
+        </div>
+        <div class="hasil-empty" id="hasilEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
+          <div>Belum ada hasil perekaman.<br>Tekan <b>Mulai Rekam</b> saat meeting dimulai, lalu <b>Selesai</b> —<br>file audionya akan tampil di bagian ini.</div>
+        </div>
+        <div class="hasil-list" id="hasilList"></div>
+      </section>
 
       <section class="panel">
         <div class="tr-head">
@@ -475,7 +516,12 @@
   var elapsedBefore = 0;        // detik terkumpul sebelum segmen jalan
   var startedAt = 0;            // timestamp mulai segmen jalan
   var tickTimer = null;
-  var stream = null, recorder = null, chunks = [], audioBlob = null, audioExt = "webm";
+  var stream = null, recorder = null, chunks = [], audioExt = "webm";
+  var recordings = [];          // hasil perekaman selesai: {id,no,title,endedAt,duration,segCount,blob,ext,url}
+  var recSeq = 0;
+  var recMeta = null;           // info rekaman yang sedang berjalan
+  var pendingResult = null;     // info rekaman yang baru selesai, menunggu file audio
+  var processingResult = false; // menunggu MediaRecorder menyerahkan file audio
   var recognition = null, recogWanted = false, recogErrors = 0;
   var audioCtx = null, analyser = null, waveRAF = null;
   var wakeLock = null;
@@ -518,6 +564,154 @@
     return String(s).replace(/[&<>"']/g, function(c){
       return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
+  }
+
+  /* ---------- hasil perekaman ---------- */
+  function fmtBytes(n){
+    if (!n && n !== 0) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1024*1024) return (n/1024).toFixed(0) + " KB";
+    return (n/(1024*1024)).toFixed(1).replace(".", ",") + " MB";
+  }
+  function fmtDateTime(d){
+    var bulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    return d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear() +
+      " · " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function hasilFileName(rec){
+    var t = (rec.title || "Meeting").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-") || "Meeting";
+    var d = rec.endedAt;
+    return "Rekaman-" + t + "-" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) +
+      "-" + pad(d.getHours()) + pad(d.getMinutes()) + "." + rec.ext;
+  }
+  function updateHasilStatus(){
+    var badge = $("hasilBadge");
+    var live = state === "recording" || state === "paused";
+    $("hasilLive").classList.toggle("show", live || processingResult);
+    $("hasilLiveDot").className = "dot" + (state === "recording" ? " live" : "");
+    $("hasilLiveText").innerHTML = processingResult
+      ? "Memproses hasil perekaman…"
+      : state === "paused"
+        ? "Rekaman dijeda — tekan <b>Lanjut</b> untuk meneruskan, atau <b>Selesai</b> untuk menyimpan hasilnya di sini."
+        : "Sedang merekam — hasil audio muncul di sini setelah tombol <b>Selesai</b> ditekan.";
+    $("hasilEmpty").style.display = (!live && !processingResult && !recordings.length) ? "" : "none";
+    badge.className = "hasil-badge" + (live || processingResult ? " live" : recordings.length ? " ready" : "");
+    badge.textContent = processingResult ? "Memproses…"
+      : state === "recording" ? "● Sedang merekam"
+      : state === "paused" ? "Dijeda"
+      : recordings.length ? recordings.length + " rekaman selesai"
+      : "Belum ada rekaman";
+  }
+  function renderHasil(){
+    var list = $("hasilList");
+    list.innerHTML = "";
+    recordings.forEach(function(rec){
+      var item = document.createElement("div");
+      item.className = "hasil-item";
+
+      var top = document.createElement("div");
+      top.className = "hasil-top";
+      var icon = document.createElement("div");
+      icon.className = "hasil-icon" + (rec.blob ? "" : " noaudio");
+      icon.innerHTML = rec.blob
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
+      var info = document.createElement("div");
+      var title = document.createElement("div");
+      title.className = "hasil-title";
+      title.textContent = "Rekaman " + rec.no + (rec.title ? " — " + rec.title : "");
+      var meta = document.createElement("div");
+      meta.className = "hasil-meta";
+      var metaParts = [
+        fmtDateTime(rec.endedAt),
+        "Durasi " + fmt(rec.duration),
+        rec.segCount + " potongan catatan"
+      ];
+      if (rec.blob) metaParts.push("Format " + rec.ext.toUpperCase(), fmtBytes(rec.blob.size));
+      meta.textContent = metaParts.join(" · ");
+      info.appendChild(title); info.appendChild(meta);
+      top.appendChild(icon); top.appendChild(info);
+      item.appendChild(top);
+
+      if (rec.blob){
+        var player = document.createElement("audio");
+        player.controls = true;
+        player.preload = "metadata";
+        player.src = rec.url;
+        player.setAttribute("aria-label", "Putar rekaman " + rec.no);
+        item.appendChild(player);
+      } else {
+        var noAudio = document.createElement("div");
+        noAudio.className = "hasil-noaudio";
+        noAudio.textContent = "Audio tidak direkam pada sesi ini (opsi “Rekam audio” mati atau tidak didukung browser) — catatan pembicaraannya tetap tersimpan di bawah dan bisa diunduh sebagai notulen.";
+        item.appendChild(noAudio);
+      }
+
+      var actions = document.createElement("div");
+      actions.className = "hasil-actions";
+      if (rec.blob){
+        var dl = document.createElement("button");
+        dl.className = "btn small primary";
+        dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Unduh Audio';
+        dl.addEventListener("click", function(){
+          download(rec.blob, hasilFileName(rec));
+          toast("Audio rekaman " + rec.no + " diunduh");
+        });
+        actions.appendChild(dl);
+
+        if (navigator.share && navigator.canShare){
+          var share = document.createElement("button");
+          share.className = "btn small";
+          share.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg> Bagikan';
+          share.addEventListener("click", function(){
+            var file = new File([rec.blob], hasilFileName(rec), { type: rec.blob.type || "audio/webm" });
+            if (navigator.canShare({ files: [file] })){
+              navigator.share({ files: [file], title: "Hasil Perekaman — " + (rec.title || "Meeting") })
+                .catch(function(){});
+            } else {
+              toast("Bagikan file tidak didukung di browser ini — pakai Unduh Audio");
+            }
+          });
+          actions.appendChild(share);
+        }
+      } else {
+        var dlNote = document.createElement("button");
+        dlNote.className = "btn small primary";
+        dlNote.textContent = "Unduh Notulen (.txt)";
+        dlNote.addEventListener("click", function(){ $("btnDlTxt").click(); });
+        actions.appendChild(dlNote);
+      }
+
+      var del = document.createElement("button");
+      del.className = "btn small danger";
+      del.textContent = "Hapus";
+      del.addEventListener("click", function(){
+        if (rec.url) URL.revokeObjectURL(rec.url);
+        recordings = recordings.filter(function(r){ return r.id !== rec.id; });
+        renderHasil();
+        toast("Rekaman " + rec.no + " dihapus dari halaman ini");
+      });
+      actions.appendChild(del);
+      item.appendChild(actions);
+      list.appendChild(item);
+    });
+    updateHasilStatus();
+  }
+  function addHasil(blob, ext){
+    var meta = pendingResult || {
+      title: $("fTitle").value.trim(), endedAt: new Date(),
+      duration: elapsed(), segCount: segments.length
+    };
+    pendingResult = null;
+    processingResult = false;
+    recordings.unshift({
+      id: ++recSeq, no: recSeq,
+      title: meta.title, endedAt: meta.endedAt,
+      duration: meta.duration, segCount: meta.segCount,
+      blob: blob || null, ext: ext || "webm",
+      url: blob ? URL.createObjectURL(blob) : null
+    });
+    renderHasil();
   }
 
   /* ---------- status dukungan ---------- */
@@ -718,12 +912,14 @@
       : "Dijeda pada " + fmt(elapsed());
     setPill("dotMic","lblMic", hasMic, rec ? "Mikrofon: aktif merekam" : hasMic ? "Mikrofon: tersedia" : "Mikrofon: tidak tersedia");
     if (rec) $("dotMic").className = "dot live";
+    updateHasilStatus();
   }
   function tick(){
     var e = elapsed();
     $("timer").textContent = fmt(e);
     $("dockTimer").textContent = fmt(e);
     $("statDur").textContent = fmtShort(e);
+    $("hasilLiveTime").textContent = fmt(e);
   }
   function startTick(){ stopTick(); tick(); tickTimer = setInterval(tick, 250); }
   function stopTick(){ if (tickTimer) clearInterval(tickTimer); tickTimer = null; }
@@ -830,23 +1026,23 @@
     }).then(function(s){
       stream = s;
       elapsedBefore = 0; startedAt = Date.now(); state = "recording";
-      chunks = []; audioBlob = null;
-      $("audioBox").hidden = true;
+      chunks = [];
+      recMeta = { title: $("fTitle").value.trim(), segStart: segments.length };
 
       if ($("optAudio").checked && hasRecorder){
         var mime = pickMime();
         audioExt = mime.indexOf("mp4") !== -1 ? "m4a" : mime.indexOf("ogg") !== -1 ? "ogg" : "webm";
         try {
           recorder = mime ? new MediaRecorder(stream, { mimeType:mime }) : new MediaRecorder(stream);
-          recorder.ondataavailable = function(ev){ if (ev.data && ev.data.size) chunks.push(ev.data); };
-          recorder.onstop = function(){
-            if (chunks.length){
-              audioBlob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-              $("audioPlayer").src = URL.createObjectURL(audioBlob);
-              $("audioBox").hidden = false;
-            }
+          var rec = recorder, ext = audioExt, myChunks = chunks;
+          rec.ondataavailable = function(ev){ if (ev.data && ev.data.size) myChunks.push(ev.data); };
+          rec.onstop = function(){
+            var blob = myChunks.length
+              ? new Blob(myChunks, { type: rec.mimeType || "audio/webm" })
+              : null;
+            addHasil(blob, ext);
           };
-          recorder.start(1000);
+          rec.start(1000);
         } catch(e){ recorder = null; }
       }
 
@@ -903,19 +1099,30 @@
     if (state === "idle") return;
     elapsedBefore = elapsed(); state = "idle";
     stopRecognition();
-    if (recorder && recorder.state !== "inactive"){ try { recorder.stop(); } catch(e){} }
+    pendingResult = {
+      title: $("fTitle").value.trim() || (recMeta && recMeta.title) || "",
+      endedAt: new Date(),
+      duration: elapsedBefore,
+      segCount: Math.max(0, segments.length - (recMeta ? recMeta.segStart : 0))
+    };
+    recMeta = null;
+    var willHaveAudio = !!(recorder && recorder.state !== "inactive");
+    processingResult = willHaveAudio;
+    if (willHaveAudio){ try { recorder.stop(); } catch(e){ processingResult = false; addHasil(null, audioExt); } }
     recorder = null;
     if (stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
     if (audioCtx){ try { audioCtx.close(); } catch(e){} audioCtx = null; analyser = null; }
     if (waveRAF) cancelAnimationFrame(waveRAF);
     drawWaveIdle();
     releaseWake();
-    stopTick(); tick(); setUI();
-    toast("Meeting selesai — durasi " + fmt(elapsedBefore));
+    stopTick(); tick();
+    if (!willHaveAudio) addHasil(null, audioExt);
+    setUI();
+    toast("Meeting selesai — hasil perekaman ada di bawah, durasi " + fmt(elapsedBefore));
     if (segments.length && !$("fSummary").value.trim() && !$("fDecision").value.trim()){
       makeSummary(true);
     }
-    document.querySelector(".main-col").scrollIntoView({ behavior:"smooth", block:"start" });
+    $("hasilPanel").scrollIntoView({ behavior:"smooth", block:"start" });
   }
 
   $("btnMain").addEventListener("click", function(){
@@ -1051,20 +1258,15 @@
     if (text.length > 3500) text = text.slice(0, 3500) + "\n\n…(dipotong — unduh file notulen untuk versi lengkap)";
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   });
-  $("btnDlAudio").addEventListener("click", function(){
-    if (!audioBlob){ toast("Belum ada rekaman audio"); return; }
-    download(audioBlob, fileBase() + "." + audioExt);
-    toast("Audio diunduh");
-  });
-
-  /* peringatan sebelum tutup kalau ada catatan */
+  /* peringatan sebelum tutup kalau ada catatan / hasil perekaman */
   window.addEventListener("beforeunload", function(e){
-    if (segments.length || state !== "idle"){
+    if (segments.length || recordings.length || state !== "idle"){
       e.preventDefault();
       e.returnValue = "";
     }
   });
 
+  renderHasil();
   setUI(); tick(); updateStats();
 })();
 </script>
